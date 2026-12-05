@@ -112,6 +112,9 @@ class Provider:
     def _parse_full(self, resp) -> Turn:
         raise NotImplementedError
 
+    def _postprocess(self, turn: Turn, tools: list[dict]) -> Turn:
+        return turn
+
     # ---- public ----------------------------------------------------------
     def complete(
         self,
@@ -153,7 +156,7 @@ class Provider:
                     )
                 finally:
                     resp.close()
-                return turn
+                return self._postprocess(turn, tools)
             except urllib.error.HTTPError as exc:
                 body = exc.read().decode("utf-8", "replace")
                 last_error = ProviderError(
